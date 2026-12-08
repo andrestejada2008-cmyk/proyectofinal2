@@ -1,0 +1,59 @@
+{# Formulario genérico para insertar y editar (proveedores, productos, servicios, clientes, usuarios) #}
+{% include 'inc/header.html' with titulo=titulo %}
+
+<div class="row justify-content-center">
+  <div class="col-xl-8 col-lg-10">
+    <div class="caja">
+      <h2 class="mb-4 text-marca">{{ titulo }}</h2>
+
+      <form method="post" class="needs-validation" novalidate {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="{% if field.widget_type == 'textarea' or field.name == 'descripcion' or field.name == 'observaciones' %}col-12{% else %}col-md-6{% endif %}">
+
+              {% if field.widget_type == 'checkbox' %}
+                <div class="form-check form-switch pt-3">
+                  {{ field }}
+                  <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </div>
+
+              {% elif field.widget_type == 'clearablefileinput' or field.widget_type == 'file' %}
+                <label class="form-label" for="{{ field.id_for_label }}">
+                  {{ field.label }}{% if field.field.required %} *{% endif %}
+                </label>
+                {% if foto_actual %}
+                  <div class="mb-2"><img src="{{ foto_actual }}" alt="Foto actual" style="height:80px;border-radius:10px"><br>
+                    <small class="text-muted">Foto actual (suba otra solo si desea cambiarla)</small></div>
+                {% endif %}
+                {{ field }}
+                <div class="form-text">JPG, PNG, GIF o WEBP. Máximo 2 MB.</div>
+                {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+                {% else %}<div class="invalid-feedback">Seleccione una imagen.</div>{% endif %}
+
+              {% else %}
+                <div class="form-floating">
+                  {{ field }}
+                  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                  {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+                  {% else %}<div class="invalid-feedback">Complete este campo correctamente.</div>{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4"><i class="fa fa-save"></i> {{ boton|default:"Guardar" }}</button>
+          <a href="{{ volver }}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% include 'inc/footer.html' %}

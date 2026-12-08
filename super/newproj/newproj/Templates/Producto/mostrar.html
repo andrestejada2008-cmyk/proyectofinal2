@@ -1,0 +1,132 @@
+{% load static %}
+{% include 'inc/header.html' with titulo="Productos" %}
+<div class="caja">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0 text-marca">Listado de productos</h2>
+    {% if rol == 'Administrador' %}<a href="/Producto/insertar" class="btn btn-success"><i class="fa fa-plus"></i> Registrar</a>{% endif %}
+  </div>
+  <form id="formApi" class="d-none">{% csrf_token %}</form>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-primary"><tr>
+        <th>Foto</th><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Cantidad</th><th>Fecha</th>
+        <th>Proveedor</th><th>Categoría</th><th>Sitio web</th><th>Acciones</th>
+      </tr></thead>
+      <tbody>
+        {% for t in mostrar %}
+        <tr>
+          <td>{% if t.foto %}<img src="{{ t.foto_url }}" class="tabla-foto" alt="{{ t.nombre }}">{% endif %}</td>
+          <th scope="row">{{ t.nombre }}</th><td>{{ t.descripcion|truncatechars:60 }}</td>
+          <td>$ {{ t.precio|floatformat:"0g" }}</td>
+          <td><span class="badge {% if t.cantidad == 0 %}text-bg-danger{% elif t.cantidad <= 5 %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ t.cantidad }}</span></td>
+          <td>{{ t.fecha|date:"d/m/Y" }}</td><td>{{ t.proveedor.nombre }}</td><td>{{ t.categoria|default:"—" }}</td>
+          <td>{% if t.visible %}<i class="fa fa-eye text-success" title="Visible"></i>{% else %}<i class="fa fa-eye-slash text-secondary" title="Oculto"></i>{% endif %}</td>
+          <td class="acciones">
+            {% if rol == 'Administrador' %}<a href="/Producto/editar/{{ t.id }}" class="btn btn-sm btn-info text-white" title="Editar"><i class="fa fa-pencil"></i></a>{% endif %}
+            <button type="button" class="btn btn-sm btn-success" onclick="verDetalle({{ t.id }})" title="Ver detalle"><i class="fa fa-info-circle"></i></button>
+            {% if rol == 'Administrador' %}<form action="/Producto/eliminar" method="POST" id="del{{ t.id }}">{% csrf_token %}<input type="hidden" name="id" value="{{ t.id }}"></form>
+            <button type="button" class="btn btn-sm btn-danger js-eliminar" data-form="del{{ t.id }}" data-nombre="{{ t.nombre }}" title="Eliminar"><i class="fa fa-trash"></i></button>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay productos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Ventana con el detalle del producto -->
+<div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="tituloProducto" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-4" id="tituloProducto"></h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="" alt="" id="imgProducto" class="img-fluid rounded mb-3" style="max-height:300px">
+        <p id="descProducto" class="mb-1"></p>
+        <p id="precioProducto" class="mb-1"></p>
+        <p id="cantidadProducto" class="mb-1"></p>
+        <p id="fechaProducto" class="mb-1"></p>
+        <p id="proveedorProducto" class="mb-0"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="imprimirPdf()"><i class="fa fa-file-pdf-o"></i> Descargar PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'JS/jspdf.umd.min.js' %}"></script>
+<script>
+  var productoActual = null;
+
+  function verDetalle(id) {
+    var token = document.querySelector('#formApi [name=csrfmiddlewaretoken]').value;
+    var datos = new URLSearchParams({ id: id });
+    fetch('/Producto/api', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': token, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: datos
+    })
+    .then(function (r) { if (!r.ok) { throw new Error('error'); } return r.json(); })
+    .then(function (p) {
+      productoActual = p;
+      document.getElementById('tituloProducto').textContent = p.nombre;
+      var img = document.getElementById('imgProducto');
+      img.src = p.foto; img.alt = p.nombre; img.style.display = p.foto ? '' : 'none';
+      document.getElementById('descProducto').innerHTML = '<b>Descripción:</b> ' + esc(p.descripcion);
+      document.getElementById('precioProducto').innerHTML = '<b>Precio:</b> $ ' + Number(p.precio).toLocaleString('es-CO');
+      document.getElementById('cantidadProducto').innerHTML = '<b>Cantidad:</b> ' + p.cantidad;
+      document.getElementById('fechaProducto').innerHTML = '<b>Fecha:</b> ' + p.fecha;
+      document.getElementById('proveedorProducto').innerHTML = '<b>Proveedor:</b> ' + esc(p.proveedor);
+      new bootstrap.Modal(document.getElementById('modalProducto')).show();
+    })
+    .catch(function () {
+      Swal.fire({ icon: 'error', title: 'Ups...', text: 'No se pudo cargar el producto.' });
+    });
+  }
+
+  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+  function cargarImagen(url) {
+    return new Promise(function (resolver) {
+      if (!url) { resolver(null); return; }
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        resolver({ data: c.toDataURL('image/jpeg', 0.85), w: img.naturalWidth, h: img.naturalHeight });
+      };
+      img.onerror = function () { resolver(null); };
+      img.src = url;
+    });
+  }
+
+  function imprimirPdf() {
+    if (!productoActual) { return; }
+    var p = productoActual;
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF('p', 'mm', 'a4');
+    doc.setFontSize(18); doc.text('{{ empresa.nombre|escapejs }}', 14, 18);
+    doc.setFontSize(14); doc.text('Ficha del producto: ' + p.nombre, 14, 30);
+    doc.setFontSize(11);
+    var y = 42;
+    [['Descripción', p.descripcion], ['Precio', '$ ' + Number(p.precio).toLocaleString('es-CO')],
+     ['Cantidad', String(p.cantidad)], ['Fecha', p.fecha], ['Proveedor', p.proveedor]
+    ].forEach(function (f) { doc.text(f[0] + ': ' + f[1], 14, y); y += 8; });
+
+    cargarImagen(p.foto).then(function (im) {
+      if (im) {
+        var ancho = 80, alto = ancho * im.h / im.w;
+        try { doc.addImage(im.data, 'JPEG', 14, y + 4, ancho, alto); } catch (e) { /* sin imagen */ }
+      }
+      doc.save('producto-' + p.nombre.replace(/\s+/g, '_') + '.pdf');
+    });
+  }
+</script>
+{% include 'inc/footer.html' %}

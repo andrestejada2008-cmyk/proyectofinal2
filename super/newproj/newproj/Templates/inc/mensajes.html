@@ -1,0 +1,2 @@
+{# Mensajes de Django (guardado, error...). app.js los muestra con SweetAlert2 #}
+{% for message in messages %}<div class="js-mensaje d-none" data-nivel="{{ message.level_tag }}">{{ message }}</div>{% endfor %}

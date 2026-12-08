@@ -1,0 +1,40 @@
+{% load static %}
+<footer class="pie">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <h5><img src="{% static empresa.logo %}" class="logo-nav" alt=""> {{ empresa.nombre }}</h5>
+        <p>{{ empresa.descripcion }}</p>
+      </div>
+      <div class="col-md-3">
+        <h5>Menú</h5>
+        <ul class="list-unstyled">
+          <li><a href="/">Home</a></li>
+          <li><a href="/quienes-somos/">Quiénes somos</a></li>
+          <li><a href="/servicios/">Servicios</a></li>
+          <li><a href="/productos/">Productos</a></li>
+          <li><a href="/contacto/">Contáctenos</a></li>
+          {% if user.is_authenticated %}<li><a href="/User/salir">Cerrar sesión</a></li>{% else %}<li><a href="/User/login">Ingresar</a></li>{% endif %}
+          <li><a href="/terminos/">Términos y condiciones</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h5>Contacto</h5>
+        <p class="mb-1"><i class="fa fa-map-marker"></i> {{ empresa.direccion }}</p>
+        <p class="mb-1"><i class="fa fa-phone"></i> {{ empresa.telefono }}</p>
+        <p class="mb-1"><i class="fa fa-envelope"></i> {{ empresa.email }}</p>
+        <p class="mb-2"><i class="fa fa-clock-o"></i> {{ empresa.horario }}</p>
+        <div class="redes" aria-label="Redes sociales">
+          {% for r in empresa.redes %}<a href="{{ r.url }}" target="_blank" rel="noopener" title="{{ r.nombre }}" aria-label="{{ r.nombre }}"><i class="fa {{ r.icono }}"></i></a>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="pie-copy">© {% now "Y" %} {{ empresa.nombre }}. Todos los derechos reservados.</div>
+  </div>
+</footer>
+{% include 'inc/mensajes.html' %}
+<script src="{% static 'JS/bootstrap.bundle.js' %}"></script>
+<script src="{% static 'JS/sweetalert2@11.js' %}"></script>
+<script src="{% static 'JS/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar | {{ empresa.nombre }}</title>
+  <link rel="icon" href="{% static empresa.logo %}">
+  <link rel="stylesheet" href="{% static 'CSS/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/menu.css' %}">
+</head>
+<body class="login-body">
+
+  <h2 class="login-titulo">{{ empresa.nombre }}<small>Acceso a su cuenta</small></h2>
+
+  <div class="{% if abrir_registro %}right-panel-active{% endif %}" id="container">
+
+    <!-- Crear cuenta -->
+    <div class="form-container sign-up-container">
+      {% if registro_publico %}
+      <form action="/User/registro" method="POST" data-validar data-deshabilitar-boton autocomplete="off">
+        {% csrf_token %}
+        <h1>Crear cuenta</h1>
+        <span class="ayuda">Todos los campos son obligatorios</span>
+        <div class="fila-2">
+          <div><input type="text" placeholder="Nombres *" name="nombre" id="nombre" value="{{ registro.nombre }}"
+               autocomplete="given-name" required data-capitalizar data-min="{{ limites.nombre.0 }}" data-max="{{ limites.nombre.1 }}"
+               data-patron="^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]*$"
+               data-mensaje-patron="Solo letras. No se permiten números ni símbolos."></div>
+          <div><input type="text" placeholder="Apellidos *" name="apellido" id="apellido" value="{{ registro.apellido }}"
+               autocomplete="family-name" required data-capitalizar data-min="{{ limites.apellido.0 }}" data-max="{{ limites.apellido.1 }}"
+               data-patron="^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]*$"
+               data-mensaje-patron="Solo letras. No se permiten números ni símbolos."></div>
+        </div>
+        <div class="fila-2">
+          <div><select name="tipo_documento" id="tipo_documento" required aria-label="Tipo de documento"
+               data-mensaje-obligatorio="Seleccione el tipo de documento.">
+            <option value="">Tipo de documento *</option>
+            <option value="CC" {% if registro.tipo_documento == 'CC' %}selected{% endif %}>Cédula de ciudadanía</option>
+            <option value="CE" {% if registro.tipo_documento == 'CE' %}selected{% endif %}>Cédula de extranjería</option>
+            <option value="TI" {% if registro.tipo_documento == 'TI' %}selected{% endif %}>Tarjeta de identidad</option>
+            <option value="PP" {% if registro.tipo_documento == 'PP' %}selected{% endif %}>Pasaporte</option>
+            <option value="NIT" {% if registro.tipo_documento == 'NIT' %}selected{% endif %}>NIT</option>
+          </select></div>
+          <div><input type="text" inputmode="numeric" placeholder="Número de documento *" name="documento" id="documento" value="{{ registro.documento }}"
+               required data-min="{{ limites.documento.0 }}" data-max="{{ limites.documento.1 }}" data-verificar="documento"
+               data-patron="^[0-9]+$" data-mensaje-patron="Solo números, sin puntos ni espacios."></div>
+        </div>
+        <input type="text" placeholder="Nombre de usuario *" name="user" id="user" value="{{ registro.user }}"
+               autocomplete="username" required data-min="{{ limites.user.0 }}" data-max="{{ limites.user.1 }}" data-verificar="user"
+               data-patron="^[A-Za-z0-9._-]+$" data-mensaje-patron="Solo letras, números y . _ - (sin espacios).">
+        <input type="email" placeholder="Correo electrónico *" name="email" id="email" value="{{ registro.email }}"
+               autocomplete="email" required data-min="{{ limites.email.0 }}" data-max="{{ limites.email.1 }}" data-verificar="email">
+        <div class="fila-2">
+          <div><input type="text" inputmode="tel" placeholder="Teléfono *" name="telefono" id="telefono" value="{{ registro.telefono }}"
+               autocomplete="tel" required data-min="{{ limites.telefono.0 }}" data-max="{{ limites.telefono.1 }}"
+               data-patron="^[0-9]+$" data-mensaje-patron="Solo números, sin espacios ni guiones."></div>
+          <div><input type="text" placeholder="Dirección de residencia *" name="direccion" id="direccion" value="{{ registro.direccion }}"
+               autocomplete="street-address" required data-min="{{ limites.direccion.0 }}" data-max="{{ limites.direccion.1 }}"></div>
+        </div>
+        <input type="password" placeholder="Contraseña *" name="pass" id="pass"
+               autocomplete="new-password" required data-min="{{ limites.clave.0 }}" data-max="{{ limites.clave.1 }}"
+               data-clave-nueva data-confirmar="confirmar">
+        <input type="password" placeholder="Confirmar contraseña *" name="confirmar" id="confirmar"
+               autocomplete="new-password" required data-min="{{ limites.clave.0 }}" data-max="{{ limites.clave.1 }}" data-igual-a="pass">
+        <label class="terminos-caja" for="acepto">
+          <input type="checkbox" name="acepto" id="acepto" required
+                 data-mensaje-obligatorio="Debe aceptar los términos y condiciones para crear la cuenta.">
+          <span>He leído y acepto los <a href="/terminos/" target="_blank" rel="noopener">términos y condiciones</a> y la política de tratamiento de datos personales</span>
+        </label>
+        <button type="submit" class="boton" disabled>Crear usuario</button>
+        <div class="cambio-movil"><button type="button" id="signInMovil">¿Ya tiene cuenta? Inicie sesión</button></div>
+      </form>
+      {% else %}
+      <form onsubmit="return false">
+        <h1>Registro cerrado</h1>
+        <span class="ayuda">Solicite su usuario al administrador del sistema.</span>
+        <div class="cambio-movil"><button type="button" id="signInMovil">Volver a iniciar sesión</button></div>
+      </form>
+      {% endif %}
+    </div>
+
+    <!-- Iniciar sesión -->
+    <div class="form-container sign-in-container">
+      <form action="" method="POST" data-validar>
+        {% csrf_token %}
+        <h1>Iniciar sesión</h1>
+        <span class="ayuda">Ingrese con su usuario o correo y su contraseña</span>
+        <input type="text" placeholder="Usuario o correo electrónico" name="usu" id="usu" value="{{ usu }}" autocomplete="username" autofocus required data-max="{{ limites.email.1 }}">
+        <input type="password" placeholder="Contraseña" name="pass" id="pass2" autocomplete="current-password" required data-max="{{ limites.clave.1 }}">
+        <a class="enlace-olvido" href="/User/olvide">¿Olvidaste tu contraseña?</a>
+        <div class="error-login">{{ mensajeerror }}</div>
+        <button type="submit" class="boton">Iniciar sesión</button>
+        {% if registro_publico %}
+        <div class="cambio-movil"><button type="button" id="signUpMovil">¿No tiene cuenta? Regístrese</button></div>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Panel que se desliza -->
+    <div class="overlay-container">
+      <div class="overlay">
+        <div class="overlay-panel overlay-left">
+          <h1>¡Bienvenido de nuevo!</h1>
+          <p>Para mantenerse conectado con nosotros, inicie sesión con su información personal.</p>
+          <button class="boton-fantasma" id="signIn" type="button">Iniciar sesión</button>
+        </div>
+        <div class="overlay-panel overlay-right">
+          <h1>Hola, amigo</h1>
+          <p>{% if registro_publico %}Introduzca sus datos personales y comience con nosotros.{% else %}Use su usuario y contraseña para ingresar al sistema.{% endif %}</p>
+          {% if registro_publico %}<button class="boton-fantasma" id="signUp" type="button">Inscribirse</button>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a class="login-volver" href="/"><i>←</i> Volver al sitio web</a>
+
+  {% include 'inc/mensajes.html' %}
+  <script src="{% static 'JS/sweetalert2@11.js' %}"></script>
+  <script src="{% static 'JS/app.js' %}"></script>
+  <script src="{% static 'JS/clave.js' %}"></script>
+  <script src="{% static 'JS/validar.js' %}"></script>
+  <script src="{% static 'JS/menu.js' %}"></script>
+</body>
+</html>

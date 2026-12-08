@@ -1,0 +1,40 @@
+{% include 'inc/sitio_header.html' with titulo="Contáctenos" activo="contacto" %}
+<section class="seccion">
+  <div class="container">
+    <h1 class="seccion-titulo">Contáctenos</h1>
+    <p class="seccion-sub">Escríbanos y le responderemos lo antes posible</p>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="caja h-100">
+          <h4 class="text-marca mb-3">Información</h4>
+          <p><i class="fa fa-map-marker text-marca"></i> <strong>Dirección:</strong><br>{{ empresa.direccion }}</p>
+          <p><i class="fa fa-phone text-marca"></i> <strong>Teléfono:</strong><br>{{ empresa.telefono }}</p>
+          <p><i class="fa fa-envelope text-marca"></i> <strong>Correo:</strong><br>{{ empresa.email }}</p>
+          <p class="mb-0"><i class="fa fa-clock-o text-marca"></i> <strong>Horario:</strong><br>{{ empresa.horario }}</p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="caja">
+          <h4 class="text-marca mb-3">Envíenos un mensaje</h4>
+          <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in form %}
+                <div class="{% if field.name == 'mensaje' %}col-12{% else %}col-md-6{% endif %}">
+                  <div class="form-floating">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                    {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+                    {% else %}<div class="invalid-feedback">Complete este campo correctamente.</div>{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary mt-3 px-4"><i class="fa fa-paper-plane"></i> Enviar mensaje</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% include 'inc/sitio_footer.html' %}

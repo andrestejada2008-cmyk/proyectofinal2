@@ -1,0 +1,11 @@
+{% autoescape off %}Hola {{ user.first_name|default:user.get_username }},
+
+Recibimos una solicitud para restablecer la contraseña de tu cuenta en {{ empresa.nombre }}.
+
+Abre este enlace para crear una nueva (vence en una hora):
+{{ protocol }}://{{ domain }}/User/restablecer/{{ uid }}/{{ token }}
+
+Tu usuario es: {{ user.get_username }}
+
+Si no fuiste tú, ignora este mensaje.
+{% endautoescape %}

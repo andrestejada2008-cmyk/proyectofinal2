@@ -1,0 +1,52 @@
+{% include 'inc/header.html' with titulo="Detalle de venta" %}
+<div class="caja">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+      <h2 class="mb-0 text-marca">Venta #{{ venta.id }}</h2>
+      <div class="text-muted">{{ empresa.nombre }}</div>
+    </div>
+    <div class="no-imprimir d-flex gap-2">
+      <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa fa-print"></i> Imprimir</button>
+      <a href="/Venta/editar/{{ venta.id }}" class="btn btn-info text-white"><i class="fa fa-pencil"></i> Editar</a>
+      <a href="/Venta/mostrar" class="btn btn-outline-secondary">Volver</a>
+    </div>
+  </div>
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <p class="mb-1"><strong>Cliente:</strong> {{ venta.cliente.nombre_completo }}</p>
+      <p class="mb-1"><strong>Documento:</strong> {{ venta.cliente.documento }}</p>
+      <p class="mb-1"><strong>Teléfono:</strong> {{ venta.cliente.telefono }}</p>
+    </div>
+    <div class="col-md-6">
+      <p class="mb-1"><strong>Fecha:</strong> {{ venta.fecha|date:"d/m/Y H:i" }}</p>
+      <p class="mb-1"><strong>Origen:</strong> {{ venta.get_origen_display }}</p>
+      <p class="mb-1"><strong>Estado:</strong> <span class="badge estado-{{ venta.estado|slugify }}">{{ venta.estado }}</span></p>
+      <p class="mb-1"><strong>Vendedor:</strong> {% if venta.vendedor %}{{ venta.vendedor.get_full_name|default:venta.vendedor.username }}{% else %}Sitio web{% endif %}</p>
+      {% if venta.observaciones %}<p class="mb-1"><strong>Observaciones:</strong> {{ venta.observaciones }}</p>{% endif %}
+    </div>
+  </div>
+  {% if venta.estado != 'Cancelado' %}
+  <form action="/Venta/estado" method="POST" class="no-imprimir d-flex flex-wrap align-items-center gap-2 mb-3">
+    {% csrf_token %}<input type="hidden" name="id" value="{{ venta.id }}">
+    <label for="estado" class="fw-semibold mb-0">Cambiar estado:</label>
+    <select name="estado" id="estado" class="form-select w-auto">
+      {% for valor, texto in estados %}<option value="{{ valor }}" {% if valor == venta.estado %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline-primary">Actualizar estado</button>
+    <small class="text-muted">Al cancelar, los productos regresan al inventario.</small>
+  </form>
+  {% endif %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead class="table-primary"><tr><th>Ítem</th><th class="text-end">Precio</th><th class="text-end">Cantidad</th><th class="text-end">Subtotal</th></tr></thead>
+      <tbody>
+        {% for d in detalles %}
+        <tr><td>{{ d.nombre_item }} <small class="text-muted">({{ d.tipo_item }})</small></td><td class="text-end">$ {{ d.precio_unitario|floatformat:"0g" }}</td>
+            <td class="text-end">{{ d.cantidad }}</td><td class="text-end">$ {{ d.subtotal|floatformat:"0g" }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="3" class="text-end">TOTAL</th><th class="text-end total-venta">$ {{ venta.total|floatformat:"0g" }}</th></tr></tfoot>
+    </table>
+  </div>
+</div>
+{% include 'inc/footer.html' %}

@@ -1,0 +1,105 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo|default:"Panel" }} | {{ empresa.nombre }}</title>
+  <link rel="icon" href="{% static empresa.logo %}">
+  <link rel="stylesheet" href="{% static 'CSS/bootstrap.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+</head>
+<body class="con-panel">
+<div class="barra-movil no-imprimir d-lg-none">
+  <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral"
+          aria-controls="menuLateral" aria-label="Abrir menú"><i class="fa fa-bars"></i></button>
+  <span class="fw-bold"><img src="{% static empresa.logo %}" class="logo-nav" alt="Logo"> {{ empresa.nombre }}</span>
+</div>
+<aside class="offcanvas-lg offcanvas-start menu-lateral no-imprimir" tabindex="-1" id="menuLateral" aria-label="Menú del panel">
+  <div class="offcanvas-header d-lg-none">
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#menuLateral" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body menu-cuerpo">
+    <a class="menu-marca" href="{% if rol == 'Cliente' %}/mi-cuenta/{% else %}/panel/{% endif %}">
+      <img src="{% static empresa.logo %}" class="logo-nav" alt="Logo"><span>{{ empresa.nombre }}</span>
+    </a>
+    <nav class="menu-items">
+      {% if rol == 'Cliente' %}
+      <a class="menu-link {% if request.path == '/mi-cuenta/' %}activo{% endif %}" href="/mi-cuenta/"><i class="fa fa-dashboard"></i> Mi panel</a>
+      <a class="menu-link" href="/productos/"><i class="fa fa-cube"></i> Productos</a>
+      <a class="menu-link" href="/servicios/"><i class="fa fa-briefcase"></i> Servicios</a>
+      <a class="menu-link {% if request.path == '/carrito/' %}activo{% endif %}" href="/carrito/"><i class="fa fa-shopping-cart"></i> Mi carrito{% if items_carrito %} <span class="badge text-bg-warning ms-auto">{{ items_carrito }}</span>{% endif %}</a>
+      <a class="menu-link {% if '/mi-cuenta/pedidos' in request.path %}activo{% endif %}" href="/mi-cuenta/pedidos"><i class="fa fa-list-alt"></i> Mis pedidos</a>
+      <a class="menu-link {% if request.path == '/mi-cuenta/perfil' %}activo{% endif %}" href="/mi-cuenta/perfil"><i class="fa fa-user"></i> Mi perfil</a>
+      {% else %}
+      <a class="menu-link {% if request.path == '/panel/' %}activo{% endif %}" href="/panel/"><i class="fa fa-home"></i> Inicio</a>
+
+      <button class="menu-link menu-grupo {% if '/Venta/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gVentas"
+              aria-expanded="{% if '/Venta/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-shopping-cart"></i> Ventas y pedidos<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Venta/' in request.path %}show{% endif %}" id="gVentas">
+        <a class="menu-sub" href="/Venta/insertar">Registrar venta</a>
+        <a class="menu-sub" href="/Venta/mostrar">Listado de ventas</a>
+      </div>
+
+      <button class="menu-link menu-grupo {% if '/Cliente/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gClientes"
+              aria-expanded="{% if '/Cliente/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-users"></i> Clientes<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Cliente/' in request.path %}show{% endif %}" id="gClientes">
+        <a class="menu-sub" href="/Cliente/insertar">Registrar cliente</a>
+        <a class="menu-sub" href="/Cliente/mostrar">Listado de clientes</a>
+      </div>
+
+      {% if rol == 'Administrador' %}
+      <button class="menu-link menu-grupo {% if '/Producto/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gProductos"
+              aria-expanded="{% if '/Producto/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-cube"></i> Productos<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Producto/' in request.path %}show{% endif %}" id="gProductos">
+        <a class="menu-sub" href="/Producto/insertar">Registrar producto</a>
+        <a class="menu-sub" href="/Producto/mostrar">Listado de productos</a>
+      </div>
+      {% else %}
+      <a class="menu-link {% if '/Producto/' in request.path %}activo{% endif %}" href="/Producto/mostrar"><i class="fa fa-cube"></i> Productos</a>
+      {% endif %}
+
+      <button class="menu-link menu-grupo {% if '/Servicio/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gServicios"
+              aria-expanded="{% if '/Servicio/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-briefcase"></i> Servicios<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Servicio/' in request.path %}show{% endif %}" id="gServicios">
+        <a class="menu-sub" href="/Servicio/insertar">Registrar servicio</a>
+        <a class="menu-sub" href="/Servicio/mostrar">Listado de servicios</a>
+      </div>
+
+      {% if rol == 'Administrador' %}
+      <button class="menu-link menu-grupo {% if '/Categoria/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gCategorias"
+              aria-expanded="{% if '/Categoria/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-tags"></i> Categorías<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Categoria/' in request.path %}show{% endif %}" id="gCategorias">
+        <a class="menu-sub" href="/Categoria/insertar">Registrar categoría</a>
+        <a class="menu-sub" href="/Categoria/mostrar">Listado de categorías</a>
+      </div>
+
+      <button class="menu-link menu-grupo {% if '/Proveedor/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gProveedores"
+              aria-expanded="{% if '/Proveedor/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-truck"></i> Proveedores<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Proveedor/' in request.path %}show{% endif %}" id="gProveedores">
+        <a class="menu-sub" href="/Proveedor/insertar">Registrar proveedor</a>
+        <a class="menu-sub" href="/Proveedor/mostrar">Listado de proveedores</a>
+      </div>
+
+      <button class="menu-link menu-grupo {% if '/Usuarios/' in request.path %}activo{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#gUsuarios"
+              aria-expanded="{% if '/Usuarios/' in request.path %}true{% else %}false{% endif %}"><i class="fa fa-user-circle"></i> Usuarios<i class="fa fa-angle-down flecha"></i></button>
+      <div class="collapse {% if '/Usuarios/' in request.path %}show{% endif %}" id="gUsuarios">
+        <a class="menu-sub" href="/Usuarios/insertar">Registrar usuario</a>
+        <a class="menu-sub" href="/Usuarios/mostrar">Listado de usuarios</a>
+      </div>
+      <a class="menu-link {% if '/Roles/' in request.path %}activo{% endif %}" href="/Roles/mostrar"><i class="fa fa-lock"></i> Roles y permisos</a>
+      {% else %}
+      <a class="menu-link {% if '/Categoria/' in request.path %}activo{% endif %}" href="/Categoria/mostrar"><i class="fa fa-tags"></i> Categorías</a>
+      {% endif %}
+
+      <a class="menu-link {% if '/Contacto/' in request.path %}activo{% endif %}" href="/Contacto/mostrar"><i class="fa fa-envelope"></i> Mensajes</a>
+      {% endif %}
+    </nav>
+    <div class="menu-pie">
+      <a class="menu-link" href="/" target="_blank"><i class="fa fa-globe"></i> Ver sitio web</a>
+      <div class="menu-usuario"><i class="fa fa-user"></i> {{ user.first_name|default:user.username }} <span class="badge text-bg-warning ms-1">{{ rol }}</span></div>
+      <a class="menu-link" href="/User/salir"><i class="fa fa-sign-out"></i> Salir</a>
+    </div>
+  </div>
+</aside>
+<main class="contenido-panel">

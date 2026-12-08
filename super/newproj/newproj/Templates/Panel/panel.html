@@ -1,0 +1,104 @@
+{% load static %}
+{% include 'inc/header.html' with titulo="Panel principal" %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+  <div>
+    <h2 class="mb-1">Hola, {{ user.first_name|default:user.username }} 👋</h2>
+    <p class="text-muted mb-3">
+      {% if rol == 'Administrador' %}Panel del administrador{% else %}Panel del empleado{% endif %}
+      · resumen general de {{ empresa.nombre }}
+    </p>
+  </div>
+  <span class="badge text-bg-primary fs-6">{{ rol }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-1 d-flex justify-content-between align-items-center">
+    <div><div class="numero">$ {{ valor_ventas_mes|floatformat:"0g" }}</div>Vendido este mes ({{ total_ventas_mes }} ventas)</div><i class="fa fa-line-chart"></i></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-2 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ pedidos_pendientes }}</div>Pedidos pendientes</div><i class="fa fa-clock-o"></i></div></div>
+  {% if rol == 'Administrador' %}
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-3 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ total_clientes }}</div>Clientes</div><i class="fa fa-users"></i></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-4 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ total_usuarios }}</div>Usuarios del sistema</div><i class="fa fa-user-circle"></i></div></div>
+  {% else %}
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-3 d-flex justify-content-between align-items-center">
+    <div><div class="numero">$ {{ valor_ventas_hoy|floatformat:"0g" }}</div>Vendido hoy ({{ total_ventas_hoy }})</div><i class="fa fa-calendar-check-o"></i></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-4 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ mensajes_nuevos }}</div>Mensajes de contacto</div><i class="fa fa-envelope"></i></div></div>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="caja h-100">
+    <h5>Ventas de los últimos 7 días</h5>
+    <div data-grafica="ventas_dias" data-tipo="barras" data-dinero="1" class="grafica"><p class="grafica-vacia">Cargando…</p></div>
+  </div></div>
+  <div class="col-lg-5"><div class="caja h-100">
+    <h5>Ventas y pedidos por estado</h5>
+    <div data-grafica="ventas_estado" data-tipo="dona" class="grafica"><p class="grafica-vacia">Cargando…</p></div>
+  </div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-{% if rol == 'Administrador' %}6{% else %}12{% endif %}"><div class="caja h-100">
+    <h5>Productos más vendidos</h5>
+    <div data-grafica="top_productos" data-tipo="barras-h" class="grafica"><p class="grafica-vacia">Cargando…</p></div>
+  </div></div>
+  {% if rol == 'Administrador' %}
+  <div class="col-lg-6"><div class="caja h-100">
+    <h5>Usuarios por rol</h5>
+    <div data-grafica="usuarios_rol" data-tipo="dona" class="grafica"><p class="grafica-vacia">Cargando…</p></div>
+  </div></div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="caja">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Pedidos por atender</h5>
+        <a href="/Venta/insertar" class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> Nueva venta</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+            {% for v in pedidos_por_atender %}
+              <tr><td><a href="/Venta/detalle/{{ v.id }}">{{ v.id }}</a></td><td>{{ v.cliente }}</td>
+                  <td>{{ v.fecha|date:"d/m/Y H:i" }}</td>
+                  <td><span class="badge estado-{{ v.estado|slugify }}">{{ v.estado }}</span></td>
+                  <td class="text-end">$ {{ v.total|floatformat:"0g" }}</td></tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted">No hay pedidos pendientes. ¡Buen trabajo!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="caja mb-3">
+      <h5>Productos con poco inventario</h5>
+      <ul class="list-group list-group-flush">
+        {% for p in poco_stock %}
+          <li class="list-group-item d-flex justify-content-between">
+            {% if rol == 'Administrador' %}<a href="/Producto/editar/{{ p.id }}">{{ p.nombre }}</a>{% else %}<span>{{ p.nombre }}</span>{% endif %}
+            <span class="badge {% if p.cantidad == 0 %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ p.cantidad }} und.</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Sin productos con poco inventario.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="caja">
+      <h5>Mensajes del sitio web</h5>
+      <p class="mb-2">Tiene <strong>{{ mensajes_nuevos }}</strong> mensaje(s) de contacto.</p>
+      <a href="/Contacto/mostrar" class="btn btn-outline-primary btn-sm">Ver mensajes</a>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'JS/dashboard.js' %}"></script>
+{% include 'inc/footer.html' %}

@@ -1,0 +1,26 @@
+<div class="card tarjeta">
+  {% if p.foto %}<img src="{{ p.foto_url }}" class="tarjeta-img" alt="{{ p.nombre }}">
+  {% else %}<div class="sin-foto"><i class="fa fa-cube"></i></div>{% endif %}
+  <div class="card-body">
+    {% if p.categoria %}<span class="badge valor-chip mb-1">{{ p.categoria }}</span>{% endif %}
+    <h5 class="card-title fw-bold">{{ p.nombre }}</h5>
+    <p class="card-text text-muted">{{ p.descripcion }}</p>
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="precio">$ {{ p.precio|floatformat:"0g" }}</span>
+      {% if p.cantidad > 0 %}<span class="badge text-bg-success">Disponible</span>
+      {% else %}<span class="badge text-bg-secondary">Agotado</span>{% endif %}
+    </div>
+  </div>
+  {% if p.cantidad > 0 and not user.is_authenticated %}
+  <div class="card-footer bg-white border-0 pb-3"><a href="/User/login" class="btn btn-outline-primary btn-sm w-100"><i class="fa fa-sign-in"></i> Ingrese para comprar</a></div>
+  {% elif p.cantidad > 0 and rol == 'Cliente' %}
+  <div class="card-footer bg-white border-0 pb-3">
+    <form action="/carrito/agregar" method="POST" class="d-flex gap-2">{% csrf_token %}
+      <input type="hidden" name="tipo" value="producto"><input type="hidden" name="id" value="{{ p.id }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <input type="number" name="cantidad" value="1" min="1" max="{{ p.cantidad }}" class="form-control form-control-sm" style="max-width:70px" aria-label="Cantidad">
+      <button type="submit" class="btn btn-acento btn-sm flex-grow-1"><i class="fa fa-cart-plus"></i> Agregar</button>
+    </form>
+  </div>
+  {% endif %}
+</div>

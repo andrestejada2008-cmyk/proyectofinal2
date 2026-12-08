@@ -1,0 +1,32 @@
+{% include 'inc/header.html' with titulo="Servicios" %}
+<div class="caja">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0 text-marca">Listado de servicios</h2>
+    <a href="/Servicio/insertar" class="btn btn-success"><i class="fa fa-plus"></i> Registrar</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-primary"><tr>
+        <th>Foto</th><th>Nombre</th><th>Descripción</th><th>Categoría</th><th>Precio</th><th>En el sitio web</th><th>Acciones</th>
+      </tr></thead>
+      <tbody>
+        {% for t in mostrar %}
+        <tr>
+          <td>{% if t.foto %}<img src="{{ t.foto_url }}" class="tabla-foto" alt="{{ t.nombre }}">{% endif %}</td>
+          <th scope="row">{{ t.nombre }}</th><td>{{ t.descripcion|truncatechars:80 }}</td>
+          <td>{{ t.categoria|default:"—" }}</td><td>{% if t.precio %}$ {{ t.precio|floatformat:"0g" }}{% else %}—{% endif %}</td>
+          <td><span class="badge {% if t.visible %}text-bg-success">Visible{% else %}text-bg-secondary">Oculto{% endif %}</span></td>
+          <td class="acciones">
+            <a href="/Servicio/editar/{{ t.id }}" class="btn btn-sm btn-info text-white" title="Editar"><i class="fa fa-pencil"></i></a>
+            {% if rol == 'Administrador' %}<form action="/Servicio/eliminar" method="POST" id="del{{ t.id }}">{% csrf_token %}<input type="hidden" name="id" value="{{ t.id }}"></form>
+            <button type="button" class="btn btn-sm btn-danger js-eliminar" data-form="del{{ t.id }}" data-nombre="{{ t.nombre }}" title="Eliminar"><i class="fa fa-trash"></i></button>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No hay servicios registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'inc/footer.html' %}

@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Acceso{% endblock %} | {{ empresa.nombre }}</title>
+  <link rel="icon" href="{% static empresa.logo %}">
+  <link rel="stylesheet" href="{% static 'CSS/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/menu.css' %}">
+</head>
+<body class="login-body">
+  <h2 class="login-titulo">{{ empresa.nombre }}<small>Acceso al sistema</small></h2>
+  <div class="acceso-caja">
+    {% block contenido %}{% endblock %}
+  </div>
+  <a class="login-volver" href="/"><i>←</i> Volver al sitio web</a>
+  {% include 'inc/mensajes.html' %}
+  <script src="{% static 'JS/sweetalert2@11.js' %}"></script>
+  <script src="{% static 'JS/app.js' %}"></script>
+  <script src="{% static 'JS/clave.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

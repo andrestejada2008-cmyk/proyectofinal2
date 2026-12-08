@@ -1,0 +1,20 @@
+{% include 'inc/header.html' with titulo="Mis pedidos" %}
+<div class="caja">
+  <h2 class="mb-3 text-marca">Mis pedidos</h2>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-primary"><tr><th>#</th><th>Fecha</th><th>Estado</th><th class="text-end">Total</th><th>Acciones</th></tr></thead>
+      <tbody>
+        {% for v in pedidos %}
+        <tr><th scope="row">{{ v.id }}</th><td>{{ v.fecha|date:"d/m/Y H:i" }}</td>
+          <td><span class="badge estado-{{ v.estado|slugify }}">{{ v.estado }}</span></td>
+          <td class="text-end">$ {{ v.total|floatformat:"0g" }}</td>
+          <td class="acciones"><a href="/mi-cuenta/pedidos/{{ v.id }}" class="btn btn-sm btn-success" title="Ver detalle"><i class="fa fa-info-circle"></i></a></td></tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aún no ha realizado pedidos. <a href="/productos/">Ver el catálogo</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'inc/footer.html' %}

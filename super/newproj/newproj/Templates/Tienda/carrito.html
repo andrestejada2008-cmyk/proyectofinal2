@@ -1,0 +1,50 @@
+{% include 'inc/header.html' with titulo="Mi carrito" %}
+<div class="caja">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0 text-marca">Mi carrito de compras</h2>
+    <a href="/productos/" class="btn btn-outline-primary"><i class="fa fa-plus"></i> Seguir comprando</a>
+  </div>
+  {% if lineas %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-primary"><tr><th>Ítem</th><th class="text-end">Precio</th><th style="width:170px">Cantidad</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+      <tbody>
+        {% for l in lineas %}
+        <tr>
+          <td><strong>{{ l.obj.nombre }}</strong> <small class="text-muted">({{ l.tipo }})</small>
+            {% if l.aviso %}<div class="text-danger small">{{ l.aviso }}</div>{% endif %}</td>
+          <td class="text-end">$ {{ l.precio|floatformat:"0g" }}</td>
+          <td>
+            <form action="/carrito/actualizar" method="POST" class="d-flex gap-1">{% csrf_token %}
+              <input type="hidden" name="clave" value="{{ l.clave }}">
+              <input type="number" name="cantidad" value="{{ l.cantidad }}" min="1" max="99" class="form-control form-control-sm" aria-label="Cantidad">
+              <button class="btn btn-sm btn-outline-primary" title="Actualizar cantidad"><i class="fa fa-refresh"></i></button>
+            </form>
+          </td>
+          <td class="text-end">$ {{ l.subtotal|floatformat:"0g" }}</td>
+          <td class="text-end">
+            <form action="/carrito/quitar" method="POST">{% csrf_token %}<input type="hidden" name="clave" value="{{ l.clave }}">
+              <button class="btn btn-sm btn-danger" title="Quitar"><i class="fa fa-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="3" class="text-end">TOTAL</th><th class="text-end total-venta">$ {{ total|floatformat:"0g" }}</th><th></th></tr></tfoot>
+    </table>
+  </div>
+  <form action="/carrito/confirmar" method="POST" class="mt-3">{% csrf_token %}
+    <label for="observaciones" class="form-label">Observaciones del pedido (opcional)</label>
+    <input type="text" id="observaciones" name="observaciones" maxlength="255" class="form-control mb-3" placeholder="Ej.: retiro en tienda, horario de contacto…">
+    <button type="submit" class="btn btn-success btn-lg" {% if hay_avisos %}disabled{% endif %}><i class="fa fa-check"></i> Confirmar pedido</button>
+    {% if hay_avisos %}<span class="text-danger ms-2">Ajuste las cantidades marcadas para continuar.</span>{% endif %}
+  </form>
+  {% else %}
+  <div class="text-center text-muted py-5">
+    <i class="fa fa-shopping-cart" style="font-size:3rem"></i>
+    <p class="mt-3 mb-2">Su carrito está vacío.</p>
+    <a href="/productos/" class="btn btn-primary">Ver productos</a>
+    <a href="/servicios/" class="btn btn-outline-primary">Ver servicios</a>
+  </div>
+  {% endif %}
+</div>
+{% include 'inc/footer.html' %}

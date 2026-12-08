@@ -1,0 +1,130 @@
+{% include 'inc/header.html' with titulo=titulo %}
+<div class="row justify-content-center">
+  <div class="col-xl-10">
+    <div class="caja">
+      <h2 class="mb-4 text-marca">{{ titulo }}</h2>
+
+      <form method="post" class="needs-validation" novalidate id="formVenta">
+        {% csrf_token %}
+        <div class="row g-3 mb-4">
+          {% for field in form %}
+          <div class="{% if field.name == 'cliente' %}col-md-5{% else %}col-md-7{% endif %}">
+            <div class="form-floating">
+              {{ field }}
+              <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+              {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+              {% else %}<div class="invalid-feedback">Complete este campo correctamente.</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if venta %}
+          {# ---- Al editar, los productos no se pueden cambiar ---- #}
+          <h5>Productos de la venta</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead class="table-primary"><tr><th>Producto</th><th class="text-end">Precio</th><th class="text-end">Cantidad</th><th class="text-end">Subtotal</th></tr></thead>
+              <tbody>
+                {% for d in detalles %}
+                <tr><td>{{ d.nombre_item }}</td><td class="text-end">$ {{ d.precio_unitario|floatformat:"0g" }}</td>
+                    <td class="text-end">{{ d.cantidad }}</td><td class="text-end">$ {{ d.subtotal|floatformat:"0g" }}</td></tr>
+                {% endfor %}
+              </tbody>
+              <tfoot><tr><th colspan="3" class="text-end">TOTAL</th><th class="text-end">$ {{ venta.total|floatformat:"0g" }}</th></tr></tfoot>
+            </table>
+          </div>
+          <div class="alert alert-info">Para cambiar los productos, elimine esta venta (el inventario se devuelve) y registre una nueva.</div>
+        {% else %}
+          <h5>Productos</h5>
+          <div class="table-responsive">
+            <table class="table align-middle" id="tablaItems">
+              <thead class="table-primary"><tr>
+                <th style="min-width:260px">Producto</th><th>Precio</th><th style="width:130px">Cantidad</th>
+                <th class="text-end">Subtotal</th><th></th></tr></thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-outline-primary" id="btnAgregar"><i class="fa fa-plus"></i> Agregar producto</button>
+          <div class="text-end mt-3">Total: <span class="total-venta" id="totalVenta">$ 0</span></div>
+
+          <template id="plantillaFila">
+            <tr class="fila-item">
+              <td>
+                <select name="producto" class="form-select sel-producto" required>
+                  <option value="">Seleccione un producto</option>
+                  {% for p in productos %}
+                    <option value="{{ p.id }}" data-precio="{{ p.precio }}" data-stock="{{ p.cantidad }}">{{ p.nombre }} (disp. {{ p.cantidad }})</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td class="precio-fila">$ 0</td>
+              <td><input type="number" name="cantidad" class="form-control inp-cantidad" min="1" step="1" value="1" required></td>
+              <td class="text-end subtotal-fila">$ 0</td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-quitar" title="Quitar"><i class="fa fa-times"></i></button></td>
+            </tr>
+          </template>
+          {{ items|json_script:"itemsIniciales" }}
+        {% endif %}
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4"><i class="fa fa-save"></i> {% if venta %}Actualizar{% else %}Registrar venta{% endif %}</button>
+          <a href="/Venta/mostrar" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if not venta %}
+<script>
+(function () {
+  var cuerpo = document.getElementById('itemsBody');
+  var plantilla = document.getElementById('plantillaFila');
+  var totalEl = document.getElementById('totalVenta');
+
+  function dinero(n) { return '$ ' + Number(n).toLocaleString('es-CO'); }
+
+  function recalcular() {
+    var total = 0;
+    cuerpo.querySelectorAll('.fila-item').forEach(function (fila) {
+      var sel = fila.querySelector('.sel-producto');
+      var opcion = sel.options[sel.selectedIndex];
+      var precio = opcion && opcion.value ? Number(opcion.dataset.precio) : 0;
+      var stock = opcion && opcion.value ? Number(opcion.dataset.stock) : 0;
+      var inp = fila.querySelector('.inp-cantidad');
+      if (stock) { inp.max = stock; }
+      var cant = parseInt(inp.value, 10) || 0;
+      var sub = precio * cant;
+      fila.querySelector('.precio-fila').textContent = dinero(precio);
+      fila.querySelector('.subtotal-fila').textContent = dinero(sub);
+      total += sub;
+    });
+    totalEl.textContent = dinero(total);
+  }
+
+  function agregarFila(productoId, cantidad) {
+    var fila = plantilla.content.firstElementChild.cloneNode(true);
+    if (productoId) { fila.querySelector('.sel-producto').value = productoId; }
+    if (cantidad) { fila.querySelector('.inp-cantidad').value = cantidad; }
+    fila.querySelector('.btn-quitar').addEventListener('click', function () {
+      if (cuerpo.querySelectorAll('.fila-item').length > 1) { fila.remove(); recalcular(); }
+    });
+    fila.querySelector('.sel-producto').addEventListener('change', recalcular);
+    fila.querySelector('.inp-cantidad').addEventListener('input', recalcular);
+    cuerpo.appendChild(fila);
+    recalcular();
+  }
+
+  document.getElementById('btnAgregar').addEventListener('click', function () { agregarFila(); });
+
+  var iniciales = JSON.parse(document.getElementById('itemsIniciales').textContent || '[]');
+  if (iniciales.length) {
+    iniciales.forEach(function (i) { agregarFila(i.producto, i.cantidad); });
+  } else {
+    agregarFila();
+  }
+})();
+</script>
+{% endif %}
+{% include 'inc/footer.html' %}

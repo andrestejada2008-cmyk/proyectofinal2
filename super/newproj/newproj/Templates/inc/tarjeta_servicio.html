@@ -1,0 +1,20 @@
+<div class="card tarjeta">
+  {% if s.foto %}<img src="{{ s.foto_url }}" class="tarjeta-img" alt="{{ s.nombre }}">
+  {% else %}<div class="sin-foto"><i class="fa fa-briefcase"></i></div>{% endif %}
+  <div class="card-body">
+    {% if s.categoria %}<span class="badge valor-chip mb-1">{{ s.categoria }}</span>{% endif %}
+    <h5 class="card-title fw-bold">{{ s.nombre }}</h5>
+    <p class="card-text text-muted">{{ s.descripcion|truncatechars:140 }}</p>
+    {% if s.precio %}<div class="precio">Desde $ {{ s.precio|floatformat:"0g" }}</div>{% endif %}
+  </div>
+  <div class="card-footer bg-white border-0 pb-3 d-flex gap-2 flex-wrap">
+    {% if s.precio and rol == 'Cliente' %}
+    <form action="/carrito/agregar" method="POST">{% csrf_token %}
+      <input type="hidden" name="tipo" value="servicio"><input type="hidden" name="id" value="{{ s.id }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <button type="submit" class="btn btn-acento btn-sm"><i class="fa fa-cart-plus"></i> Solicitar</button>
+    </form>
+    {% endif %}
+    <a href="/contacto/" class="btn btn-outline-primary btn-sm">Más información</a>
+  </div>
+</div>

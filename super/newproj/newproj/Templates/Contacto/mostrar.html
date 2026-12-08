@@ -1,0 +1,25 @@
+{% include 'inc/header.html' with titulo="Mensajes" %}
+<div class="caja">
+  <h2 class="mb-3 text-marca">Mensajes del sitio web</h2>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-primary"><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Mensaje</th><th>Acciones</th></tr></thead>
+      <tbody>
+        {% for t in mostrar %}
+        <tr>
+          <td class="text-nowrap">{{ t.fecha|date:"d/m/Y H:i" }}</td><th scope="row">{{ t.nombre }}</th>
+          <td><a href="mailto:{{ t.email }}">{{ t.email }}</a></td><td>{{ t.telefono }}</td>
+          <td style="min-width:260px">{{ t.mensaje|linebreaksbr }}</td>
+          <td class="acciones">
+            {% if rol == 'Administrador' %}<form action="/Contacto/eliminar" method="POST" id="del{{ t.id }}">{% csrf_token %}<input type="hidden" name="id" value="{{ t.id }}"></form>
+            <button type="button" class="btn btn-sm btn-danger js-eliminar" data-form="del{{ t.id }}" data-nombre="Mensaje de {{ t.nombre }}" title="Eliminar"><i class="fa fa-trash"></i></button>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No hay mensajes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'inc/footer.html' %}

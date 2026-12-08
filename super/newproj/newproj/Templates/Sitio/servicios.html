@@ -1,0 +1,21 @@
+{% include 'inc/sitio_header.html' with titulo="Servicios" activo="servicios" %}
+<section class="seccion">
+  <div class="container">
+    <h1 class="seccion-titulo">Servicios</h1>
+    <p class="seccion-sub">Conozca todo lo que podemos hacer por usted</p>
+    {% if categorias %}
+    <div class="filtro-categorias mb-4">
+      <a href="{{ request.path }}" class="btn btn-sm {% if not categoria_activa %}btn-primary{% else %}btn-outline-primary{% endif %}">Todas</a>
+      {% for c in categorias %}<a href="{{ request.path }}?categoria={{ c.id }}" class="btn btn-sm {% if categoria_activa.id == c.id %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ c.nombre }}</a>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="row g-4">
+      {% for s in servicios %}
+        <div class="col-md-6 col-lg-4">{% include 'inc/tarjeta_servicio.html' %}</div>
+      {% empty %}
+        <div class="col-12"><div class="alert alert-info text-center">Aún no hay servicios publicados.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% include 'inc/sitio_footer.html' %}

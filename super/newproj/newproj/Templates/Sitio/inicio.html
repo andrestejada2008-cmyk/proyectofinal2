@@ -1,0 +1,94 @@
+{% include 'inc/sitio_header.html' with titulo="Inicio" activo="inicio" %}
+
+<!-- Slider / carrusel -->
+<div id="carruselInicio" class="carousel slide" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="0" class="active" aria-label="Diapositiva 1"></button>
+    <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+    <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+  </div>
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <div class="slide slide-1"><div class="container py-5">
+        <h1 class="display-4">Bienvenido a {{ empresa.nombre }}</h1>
+        <p class="lead">{{ empresa.eslogan }}</p>
+        <a href="/servicios/" class="btn btn-acento btn-lg">Conozca nuestros servicios</a>
+      </div></div>
+    </div>
+    <div class="carousel-item">
+      <div class="slide slide-2"><div class="container py-5">
+        <h1 class="display-4">Útiles escolares y de oficina</h1>
+        <p class="lead">Cuadernos, esferos, resmas, colores y todo lo que necesita, al mejor precio.</p>
+        <a href="/productos/" class="btn btn-acento btn-lg">Ver productos</a>
+      </div></div>
+    </div>
+    <div class="carousel-item">
+      <div class="slide slide-3"><div class="container py-5">
+        <h1 class="display-4">Fotocopias, impresiones y más</h1>
+        <p class="lead">Anillado, plastificado, tarjetas e invitaciones. Su trabajo listo en minutos.</p>
+        <a href="/contacto/" class="btn btn-acento btn-lg">Contáctenos</a>
+      </div></div>
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carruselInicio" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carruselInicio" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span>
+  </button>
+</div>
+
+<!-- Quiénes somos -->
+<section class="seccion bg-white">
+  <div class="container text-center">
+    <h2 class="seccion-titulo">Quiénes somos</h2>
+    <p class="seccion-sub mx-auto" style="max-width:760px">{{ empresa.descripcion }}</p>
+  </div>
+</section>
+
+<!-- Servicios destacados -->
+<section class="seccion">
+  <div class="container">
+    <h2 class="seccion-titulo">Nuestros servicios</h2>
+    <p class="seccion-sub">Soluciones rápidas para su casa, estudio o negocio</p>
+    <div class="row g-4">
+      {% for s in servicios %}
+        <div class="col-md-4">{% include 'inc/tarjeta_servicio.html' %}</div>
+      {% empty %}
+        <p class="text-center text-muted">Pronto publicaremos nuestros servicios.</p>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4"><a href="/servicios/" class="btn btn-primary">Ver todos los servicios</a></div>
+  </div>
+</section>
+
+<section class="seccion bg-white">
+  <div class="container">
+    <h2 class="seccion-titulo">Productos destacados</h2>
+    <p class="seccion-sub">Lo más reciente en nuestra papelería</p>
+    <div class="row g-4">
+      {% for p in productos %}
+        <div class="col-sm-6 col-lg-3">{% include 'inc/tarjeta_producto.html' %}</div>
+      {% empty %}
+        <p class="text-center text-muted">Pronto publicaremos nuestros productos.</p>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4"><a href="/productos/" class="btn btn-primary">Ver todos los productos</a></div>
+  </div>
+</section>
+
+{% if galeria %}
+<section class="seccion">
+  <div class="container galeria">
+    <h2 class="seccion-titulo">Galería</h2>
+    <p class="seccion-sub">Una mirada a nuestros productos</p>
+    <div class="row g-3">
+      {% for g in galeria %}
+        <div class="col-6 col-md-3"><img src="{{ g.foto_url }}" alt="{{ g.nombre }}" loading="lazy"></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include 'inc/sitio_footer.html' %}

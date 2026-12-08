@@ -1,0 +1,30 @@
+{% include 'inc/header.html' with titulo="Clientes" %}
+<div class="caja">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0 text-marca">Listado de clientes</h2>
+    <a href="/Cliente/insertar" class="btn btn-success"><i class="fa fa-plus"></i> Registrar</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-primary"><tr>
+        <th>Tipo</th><th>Documento</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Acciones</th>
+      </tr></thead>
+      <tbody>
+        {% for t in mostrar %}
+        <tr>
+          <td>{{ t.tipo_documento }}</td><th scope="row">{{ t.documento }}</th><td>{{ t.nombre_completo }}</td><td>{{ t.telefono }}</td>
+          <td>{{ t.email }}</td><td>{{ t.direccion }}</td>
+          <td class="acciones">
+            <a href="/Cliente/editar/{{ t.id }}" class="btn btn-sm btn-info text-white" title="Editar"><i class="fa fa-pencil"></i></a>
+            {% if rol == 'Administrador' %}<form action="/Cliente/eliminar" method="POST" id="del{{ t.id }}">{% csrf_token %}<input type="hidden" name="id" value="{{ t.id }}"></form>
+            <button type="button" class="btn btn-sm btn-danger js-eliminar" data-form="del{{ t.id }}" data-nombre="{{ t.nombre_completo }}" title="Eliminar"><i class="fa fa-trash"></i></button>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No hay clientes registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'inc/footer.html' %}

@@ -1,0 +1,23 @@
+{% extends 'Usuarios/acceso.html' %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block contenido %}
+{% if validlink %}
+<h1>Crea tu nueva contraseña</h1>
+<p class="ayuda">Escribe una contraseña segura y confírmala.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="password" name="new_password1" id="id_new_password1" placeholder="Nueva contraseña" maxlength="128"
+         autocomplete="new-password" required data-clave-nueva data-confirmar="id_new_password2" autofocus>
+  {{ form.new_password1.errors }}
+  <input type="password" name="new_password2" id="id_new_password2" placeholder="Confirmar contraseña" maxlength="128"
+         autocomplete="new-password" required>
+  {{ form.new_password2.errors }}
+  <button type="submit" class="boton">Guardar contraseña</button>
+</form>
+{% else %}
+<h1>Enlace no válido</h1>
+<p class="ayuda">El enlace venció o ya fue usado. Solicita uno nuevo.</p>
+<a class="volver" href="/User/olvide">Solicitar otro enlace</a>
+{% endif %}
+<a class="volver" href="/User/login">Volver a iniciar sesión</a>
+{% endblock %}

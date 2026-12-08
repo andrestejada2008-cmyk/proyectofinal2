@@ -1,0 +1,35 @@
+{% include 'inc/sitio_header.html' with titulo="Quiénes somos" activo="quienes" %}
+<section class="seccion">
+  <div class="container">
+    <h1 class="seccion-titulo">Quiénes somos</h1>
+    <p class="seccion-sub">{{ empresa.eslogan }}</p>
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-6"><div class="caja h-100">
+        <h4 class="text-marca"><i class="fa fa-building-o"></i> Nuestra historia</h4>
+        <p>{{ empresa.descripcion }}</p>
+        <p class="mb-0">{{ empresa.historia }}</p>
+      </div></div>
+      <div class="col-lg-6">
+        <div class="caja mb-3">
+          <h4 class="text-marca"><i class="fa fa-bullseye"></i> Misión</h4>
+          <p class="mb-0">{{ empresa.mision }}</p>
+        </div>
+        <div class="caja">
+          <h4 class="text-marca"><i class="fa fa-eye"></i> Visión</h4>
+          <p class="mb-0">{{ empresa.vision }}</p>
+        </div>
+      </div>
+      <div class="col-12"><div class="caja">
+        <h4 class="text-marca"><i class="fa fa-heart-o"></i> Nuestros valores</h4>
+        <div class="d-flex flex-wrap gap-2">
+          {% for v in empresa.valores %}<span class="badge valor-chip">{{ v }}</span>{% endfor %}
+        </div>
+      </div></div>
+      <div class="col-12 text-center">
+        <a href="/productos/" class="btn btn-primary">Ver productos</a>
+        <a href="/contacto/" class="btn btn-acento">Contáctenos</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% include 'inc/sitio_footer.html' %}

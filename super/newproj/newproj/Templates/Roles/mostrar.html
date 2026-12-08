@@ -1,0 +1,26 @@
+{% include 'inc/header.html' with titulo="Roles y permisos" %}
+<div class="row g-3 mb-3">
+  {% for r in roles %}
+  <div class="col-md-4"><div class="caja h-100">
+    <h5 class="text-marca"><i class="fa fa-lock"></i> {{ r.nombre }}</h5>
+    <p class="text-muted">{{ r.descripcion }}</p>
+    <span class="badge text-bg-primary">{{ r.usuarios }} usuario(s)</span>
+  </div></div>
+  {% endfor %}
+</div>
+<div class="caja">
+  <h4 class="text-marca mb-3">Permisos por módulo</h4>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-primary"><tr><th>Módulo</th><th>Administrador</th><th>Empleado</th><th>Cliente</th></tr></thead>
+      <tbody>
+        {% for modulo, admin, empleado, cliente in permisos %}
+        <tr><th scope="row">{{ modulo }}</th><td>{{ admin }}</td><td>{{ empleado }}</td><td>{{ cliente }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted mb-0">El rol de cada persona se asigna en <a href="/Usuarios/mostrar">Usuarios</a>.
+    El acceso a cada módulo se valida en el servidor, no solo en el menú.</p>
+</div>
+{% include 'inc/footer.html' %}

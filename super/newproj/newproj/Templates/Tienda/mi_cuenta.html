@@ -1,0 +1,61 @@
+{% load static %}
+{% include 'inc/header.html' with titulo="Mi cuenta" %}
+
+<h2 class="mb-1">Hola, {{ user.first_name|default:user.username }} 👋</h2>
+<p class="text-muted mb-4">Panel del cliente · {{ empresa.nombre }}</p>
+
+{% if not cliente %}
+<div class="alert alert-warning">Para poder comprar necesitamos sus datos personales.
+  <a href="/mi-cuenta/perfil" class="alert-link">Complete su perfil</a>.</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-1 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ total_pedidos }}</div>Pedidos realizados</div><i class="fa fa-list-alt"></i></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-2 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ pedidos_activos }}</div>Pedidos en curso</div><i class="fa fa-clock-o"></i></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-3 d-flex justify-content-between align-items-center">
+    <div><div class="numero">$ {{ total_gastado|floatformat:"0g" }}</div>Total comprado</div><i class="fa fa-money"></i></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="estadistica est-4 d-flex justify-content-between align-items-center">
+    <div><div class="numero">{{ items_carrito }}</div>Ítems en el carrito</div><i class="fa fa-shopping-cart"></i></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7"><div class="caja h-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Mis últimos pedidos</h5>
+      <a href="/mi-cuenta/pedidos" class="btn btn-sm btn-outline-primary">Ver todos</a>
+    </div>
+    <div class="table-responsive"><table class="table table-hover mb-0">
+      <thead><tr><th>#</th><th>Fecha</th><th>Estado</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+        {% for v in ultimos_pedidos %}
+        <tr><td><a href="/mi-cuenta/pedidos/{{ v.id }}">{{ v.id }}</a></td><td>{{ v.fecha|date:"d/m/Y H:i" }}</td>
+            <td><span class="badge estado-{{ v.estado|slugify }}">{{ v.estado }}</span></td>
+            <td class="text-end">$ {{ v.total|floatformat:"0g" }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">Aún no ha hecho pedidos. <a href="/productos/">Ver el catálogo</a>.</td></tr>
+        {% endfor %}
+      </tbody></table></div>
+  </div></div>
+  <div class="col-lg-5"><div class="caja h-100">
+    <h5>Mis pedidos por estado</h5>
+    <div data-grafica="estados_grafica" data-tipo="dona" class="grafica"></div>
+  </div></div>
+</div>
+
+<div class="caja mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Novedades del catálogo</h5>
+    <a href="/productos/" class="btn btn-sm btn-primary">Ir a comprar</a>
+  </div>
+  <div class="row g-3">
+    {% for p in productos_nuevos %}
+      <div class="col-sm-6 col-lg-3">{% include 'inc/tarjeta_producto.html' %}</div>
+    {% endfor %}
+  </div>
+</div>
+
+{{ datos_cliente|json_script:"datos-cliente" }}
+<script src="{% static 'JS/dashboard.js' %}"></script>
+{% include 'inc/footer.html' %}
